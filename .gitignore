@@ -1,0 +1,16 @@
+# macOS files
+.DS_Store
+
+# Editor files
+.vscode/
+.idea/
+
+# Temporary Office files
+~$*
+
+# Real database files and credentials (never commit these)
+*.db
+*.sqlite
+*.sqlite3
+.env
+*.log
