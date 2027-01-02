@@ -98,3 +98,79 @@ CREATE TABLE `Case` (
 
 
 -- ClinicalRecord
+CREATE TABLE ClinicalRecord (
+    record_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    case_id INT NOT NULL,
+    observations VARCHAR(5000) NOT NULL DEFAULT 'None',
+    notes VARCHAR(5000) NOT NULL DEFAULT 'None',
+    clinical_fields VARCHAR(2000) NOT NULL DEFAULT 'None',
+    CONSTRAINT fk_clinicalrecord_case_id FOREIGN KEY (case_id) REFERENCES `Case` (case_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+-- Appointment
+CREATE TABLE Appointment (
+    appointment_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    patient_id INT NOT NULL,
+    specialist_user_id INT NOT NULL,
+    case_id INT,
+    appointment_type VARCHAR(200) NOT NULL,
+    datetime DATETIME NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'SCHEDULED',
+    reminder_method VARCHAR(10) NOT NULL DEFAULT 'EMAIL',
+    reminder_offset INT NOT NULL DEFAULT 1,
+    reminder_status BOOLEAN NOT NULL DEFAULT TRUE,
+    room VARCHAR(200),
+    CONSTRAINT fk_appointment_patient_id FOREIGN KEY (patient_id) REFERENCES Patient(patient_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_appointment_specialist_user_id FOREIGN KEY (specialist_user_id) REFERENCES Specialist(user_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_specialist_case_id FOREIGN KEY (case_id) REFERENCES `Case`(case_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    UNIQUE (specialist_user_id, datetime),
+    UNIQUE (patient_id, datetime),
+    CONSTRAINT chk_appointment_1 CHECK (status IN ('SCHEDULED', 'COMPLETE')),
+    CONSTRAINT chk_appointment_2 CHECK (reminder_method IN ('EMAIL', 'PHONE')),
+    CONSTRAINT chk_appointment_3 CHECK (reminder_offset > 0),
+    CONSTRAINT chk_appointment_4 CHECK (reminder_status IN(0,1))
+);
+
+-- FinancialTransaction
+CREATE TABLE FinancialTransaction (
+    trasaction_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    `case_id` INT NOT NULL,
+    transaction_type VARCHAR(100) NOT NULL,
+    amount DECIMAL(12,2) NOT NULL,
+    date DATE NOT NULL,
+    description VARCHAR(1000) NOT NULL,
+    reference VARCHAR(200),
+    status VARCHAR(25) NOT NULL,
+    CONSTRAINT fk_financialtransaction_case_id FOREIGN KEY (case_id) REFERENCES `Case` (case_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT chk_financialtransaction_1 CHECK (status IN ('PENDING', 'REJECTED', 'PAID'))
+);
+
+-- Attachment
+CREATE TABLE `Attachment` (
+    attachment_id INT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    case_id INT NOT NULL,
+    file_location VARCHAR(150) NOT NULL,
+    file_type VARCHAR(20) NOT NULL,
+    description VARCHAR(100),
+    upload_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    uploader_id INT NOT NULL,
+    CONSTRAINT fk_attachment_case_id FOREIGN KEY (case_id) REFERENCES `Case` (case_id) ON DELETE RESTRICT ON UPDATE RESTRICT,
+    CONSTRAINT fk_attachment_uploader_id FOREIGN KEY (uploader_id) REFERENCES User(user_id) ON DELETE RESTRICT ON UPDATE RESTRICT
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
